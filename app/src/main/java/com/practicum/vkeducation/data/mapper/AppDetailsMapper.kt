@@ -65,8 +65,10 @@ fun AppDetailsDto.toEntity(isInWishlist: Boolean = false): AppDetailsEntity {
     )
 }
 
-private fun parseCategory(categoryName: String): Category {
-    return when (categoryName) {
+fun parseCategory(categoryName: String): Category {
+    runCatching { Category.valueOf(categoryName.uppercase()) }.getOrNull()?.let { return it }
+
+    return when (categoryName.trim()) {
         "Приложения" -> Category.APP
         "Игры" -> Category.GAME
         "Производительность" -> Category.PRODUCTIVITY
@@ -76,7 +78,7 @@ private fun parseCategory(categoryName: String): Category {
         "Музыка" -> Category.MUSIC
         "Видео" -> Category.VIDEO
         "Фотография" -> Category.PHOTOGRAPHY
-        "Здоровье и фитнес" -> Category.HEALTH
+        "Здоровье и фитнес", "Здоровье" -> Category.HEALTH
         "Спорт" -> Category.SPORTS
         "Новости" -> Category.NEWS
         "Книги" -> Category.BOOKS
@@ -84,7 +86,7 @@ private fun parseCategory(categoryName: String): Category {
         "Финансы" -> Category.FINANCE
         "Путешествия" -> Category.TRAVEL
         "Карты" -> Category.MAPS
-        "Еда и напитки" -> Category.FOOD
+        "Еда и напитки", "Еда" -> Category.FOOD
         "Покупки" -> Category.SHOPPING
         "Утилиты" -> Category.UTILITIES
         else -> Category.APP

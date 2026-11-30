@@ -1,10 +1,11 @@
 package com.practicum.vkeducation.data.mapper
 
 import com.practicum.vkeducation.data.dto.AppDetailsDto
+import com.practicum.vkeducation.data.entity.AppDetailsEntity
 import com.practicum.vkeducation.domain.appdetails.AppDetails
 import com.practicum.vkeducation.domain.appdetails.Category
 
-fun AppDetailsDto.toDomain(): AppDetails {
+fun AppDetailsEntity.toDomain(): AppDetails {
     return AppDetails(
         id = id,
         name = name,
@@ -14,7 +15,53 @@ fun AppDetailsDto.toDomain(): AppDetails {
         size = size,
         iconUrl = iconUrl,
         screenshotUrlList = screenshotUrlList,
-        description = description
+        description = description,
+        isInWishlist = isInWishlist,
+    )
+}
+
+fun AppDetails.toEntity(): AppDetailsEntity {
+    return AppDetailsEntity(
+        id = id,
+        name = name,
+        developer = developer,
+        category = category.name,
+        ageRating = ageRating,
+        size = size,
+        iconUrl = iconUrl,
+        screenshotUrlList = screenshotUrlList ?: emptyList(),
+        description = description,
+        isInWishlist = isInWishlist,
+    )
+}
+
+fun AppDetailsDto.toDomain(isInWishlist: Boolean = false): AppDetails {
+    return AppDetails(
+        id = id,
+        name = name,
+        developer = developer,
+        category = parseCategory(category),
+        ageRating = ageRating,
+        size = size,
+        iconUrl = iconUrl,
+        screenshotUrlList = screenshotUrlList,
+        description = description,
+        isInWishlist = isInWishlist,
+    )
+}
+
+fun AppDetailsDto.toEntity(isInWishlist: Boolean = false): AppDetailsEntity {
+    return AppDetailsEntity(
+        id = id,
+        name = name,
+        developer = developer,
+        category = category,
+        ageRating = ageRating,
+        size = size,
+        iconUrl = iconUrl,
+        screenshotUrlList = screenshotUrlList ?: emptyList(),
+        description = description,
+        isInWishlist = isInWishlist,
     )
 }
 

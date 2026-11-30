@@ -2,6 +2,7 @@ package com.practicum.vkeducation.presentation.appdetails
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.practicum.vkeducation.domain.appdetails.AppDetails
 import com.practicum.vkeducation.domain.appdetails.AppSummary
 import com.practicum.vkeducation.domain.appdetails.Category
 import com.practicum.vkeducation.domain.appdetails.SimilarApp
@@ -23,42 +24,44 @@ class AppDetailsViewModel @Inject constructor(
     private val appDetailsRepository: AppDetailsRepository,
 ) : ViewModel() {
 
-    private val appId = "fa2e31b8-1234-4cf7-9914-108a170a1b01"
+    private var appId: String? = null
+    private var observeJob: Job? = null
 
     private val _state = MutableStateFlow<AppDetailsState>(AppDetailsState.Loading)
     val state: StateFlow<AppDetailsState> = _state.asStateFlow()
 
     private var installJob: Job? = null
 
-    init {
-        fetchAppDetails()
-        observeAppDetails()
+    fun setAppId(id: String) {
+        if (appId == id) return
+        appId = id
+        fetchAppDetails(id)
+        observeAppDetails(id)
     }
 
-    private fun fetchAppDetails() {
+    private fun fetchAppDetails(id: String) {
         viewModelScope.launch {
             try {
-                appDetailsRepository.fetchAppDetails(appId)
+                appDetailsRepository.fetchAppDetails(id)
             } catch (_: Exception) {
                 // Managed by flow catch
             }
         }
     }
 
-    private fun observeAppDetails() {
-        viewModelScope.launch {
-            appDetailsRepository.observeAppDetails(appId)
+    private fun observeAppDetails(id: String) {
+        observeJob?.cancel()
+        observeJob = viewModelScope.launch {
+            appDetailsRepository.observeAppDetails(id)
                 .catch { _state.value = AppDetailsState.Error }
                 .collect { appDetails ->
                     val currentContent = _state.value as? AppDetailsState.Content
                     val currentInstallState = currentContent?.installState ?: InstallState.NotInstalled
-                    val similarApps = currentContent?.similarApps?.ifEmpty { getMockSimilarApps() } ?: getMockSimilarApps()
-                    val showcaseApps = currentContent?.showcaseApps?.ifEmpty { getMockShowcaseApps() } ?: getMockShowcaseApps()
 
                     _state.value = AppDetailsState.Content(
                         appDetails = appDetails,
-                        similarApps = similarApps,
-                        showcaseApps = showcaseApps,
+                        similarApps = getSimilarAppsFor(appDetails),
+                        showcaseApps = getMockShowcaseApps(),
                         descriptionCollapsed = false,
                         installState = currentInstallState,
                     )
@@ -67,8 +70,9 @@ class AppDetailsViewModel @Inject constructor(
     }
 
     fun toggleWishlist() {
+        val id = appId ?: return
         viewModelScope.launch {
-            appDetailsRepository.toggleWishlist(appId)
+            appDetailsRepository.toggleWishlist(id)
         }
     }
 
@@ -108,12 +112,12 @@ class AppDetailsViewModel @Inject constructor(
         }
     }
 
-    private fun getMockSimilarApps(): List<SimilarApp> {
+    private fun getSimilarAppsFor(appDetails: AppDetails): List<SimilarApp> {
         return List(15) { index ->
             SimilarApp(
                 id = "similar-app-$index",
-                name = "Гильдия Героев: Экшен ММО РПГ: $index",
-                iconUrl = "https://static.rustore.ru/imgproxy/APsbtHxkVa4MZ0DXjnIkSwFQ_KVIcqHK9o3gHY6pvOQ/preset:web_app_icon_62/plain/https://static.rustore.ru/apk/393868735/content/ICON/3f605e3e-f5b3-434c-af4d-77bc5f38820e.png@webp",
+                name = "${appDetails.name}: Рекомендация $index",
+                iconUrl = appDetails.iconUrl,
             )
         }
     }

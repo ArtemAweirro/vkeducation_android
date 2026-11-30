@@ -30,6 +30,7 @@ fun AppDetailsScreen(
                     content = current,
                     onBackClick = onBackClick,
                     onShareClick = {},
+                    onWishlistClick = viewModel::toggleWishlist,
                     onInstallClick = viewModel::onInstallClick,
                     onReadMoreClick = {},
                     onSimilarAppDownloadClick = {},

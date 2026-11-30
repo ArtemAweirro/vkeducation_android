@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -15,10 +16,15 @@ import com.practicum.vkeducation.domain.appdetails.AppSummary
 
 @Composable
 fun AppDetailsScreen(
+    appId: String,
     onBackClick: () -> Unit,
     onShowcaseAppClick: (AppSummary) -> Unit,
     viewModel: AppDetailsViewModel = hiltViewModel(),
 ) {
+    LaunchedEffect(appId) {
+        viewModel.setAppId(appId)
+    }
+
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -30,6 +36,7 @@ fun AppDetailsScreen(
                     content = current,
                     onBackClick = onBackClick,
                     onShareClick = {},
+                    onWishlistClick = viewModel::toggleWishlist,
                     onInstallClick = viewModel::onInstallClick,
                     onReadMoreClick = {},
                     onSimilarAppDownloadClick = {},

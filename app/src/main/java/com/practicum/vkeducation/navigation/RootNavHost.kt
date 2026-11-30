@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.practicum.vkeducation.presentation.appdetails.AppDetailsScreen
 import com.practicum.vkeducation.presentation.applist.AppListScreen
 
@@ -17,13 +18,15 @@ fun RootNavHost() {
     ) {
         composable<ListAppDestination> {
             AppListScreen(
-                onClickApp = {
-                    navController.navigate(AppDetailsDestination)
+                onClickApp = { appId ->
+                    navController.navigate(AppDetailsDestination(appId = appId))
                 }
             )
         }
-        composable<AppDetailsDestination> {
+        composable<AppDetailsDestination> { backStackEntry ->
+            val destination = backStackEntry.toRoute<AppDetailsDestination>()
             AppDetailsScreen(
+                appId = destination.appId,
                 onBackClick = {
                     navController.popBackStack()
                 },

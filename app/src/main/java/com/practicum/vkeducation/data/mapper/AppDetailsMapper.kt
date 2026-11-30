@@ -1,10 +1,11 @@
 package com.practicum.vkeducation.data.mapper
 
 import com.practicum.vkeducation.data.dto.AppDetailsDto
+import com.practicum.vkeducation.data.entity.AppDetailsEntity
 import com.practicum.vkeducation.domain.appdetails.AppDetails
 import com.practicum.vkeducation.domain.appdetails.Category
 
-fun AppDetailsDto.toDomain(): AppDetails {
+fun AppDetailsEntity.toDomain(): AppDetails {
     return AppDetails(
         id = id,
         name = name,
@@ -14,12 +15,60 @@ fun AppDetailsDto.toDomain(): AppDetails {
         size = size,
         iconUrl = iconUrl,
         screenshotUrlList = screenshotUrlList,
-        description = description
+        description = description,
+        isInWishlist = isInWishlist,
     )
 }
 
-private fun parseCategory(categoryName: String): Category {
-    return when (categoryName) {
+fun AppDetails.toEntity(): AppDetailsEntity {
+    return AppDetailsEntity(
+        id = id,
+        name = name,
+        developer = developer,
+        category = category.name,
+        ageRating = ageRating,
+        size = size,
+        iconUrl = iconUrl,
+        screenshotUrlList = screenshotUrlList ?: emptyList(),
+        description = description,
+        isInWishlist = isInWishlist,
+    )
+}
+
+fun AppDetailsDto.toDomain(isInWishlist: Boolean = false): AppDetails {
+    return AppDetails(
+        id = id,
+        name = name,
+        developer = developer,
+        category = parseCategory(category),
+        ageRating = ageRating,
+        size = size,
+        iconUrl = iconUrl,
+        screenshotUrlList = screenshotUrlList,
+        description = description,
+        isInWishlist = isInWishlist,
+    )
+}
+
+fun AppDetailsDto.toEntity(isInWishlist: Boolean = false): AppDetailsEntity {
+    return AppDetailsEntity(
+        id = id,
+        name = name,
+        developer = developer,
+        category = category,
+        ageRating = ageRating,
+        size = size,
+        iconUrl = iconUrl,
+        screenshotUrlList = screenshotUrlList ?: emptyList(),
+        description = description,
+        isInWishlist = isInWishlist,
+    )
+}
+
+fun parseCategory(categoryName: String): Category {
+    runCatching { Category.valueOf(categoryName.uppercase()) }.getOrNull()?.let { return it }
+
+    return when (categoryName.trim()) {
         "Приложения" -> Category.APP
         "Игры" -> Category.GAME
         "Производительность" -> Category.PRODUCTIVITY
@@ -29,7 +78,7 @@ private fun parseCategory(categoryName: String): Category {
         "Музыка" -> Category.MUSIC
         "Видео" -> Category.VIDEO
         "Фотография" -> Category.PHOTOGRAPHY
-        "Здоровье и фитнес" -> Category.HEALTH
+        "Здоровье и фитнес", "Здоровье" -> Category.HEALTH
         "Спорт" -> Category.SPORTS
         "Новости" -> Category.NEWS
         "Книги" -> Category.BOOKS
@@ -37,7 +86,7 @@ private fun parseCategory(categoryName: String): Category {
         "Финансы" -> Category.FINANCE
         "Путешествия" -> Category.TRAVEL
         "Карты" -> Category.MAPS
-        "Еда и напитки" -> Category.FOOD
+        "Еда и напитки", "Еда" -> Category.FOOD
         "Покупки" -> Category.SHOPPING
         "Утилиты" -> Category.UTILITIES
         else -> Category.APP

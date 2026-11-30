@@ -33,7 +33,7 @@ import com.practicum.vkeducation.domain.appdetails.AppSummary
 
 @Composable
 fun AppListScreen(
-    onClickApp: () -> Unit,
+    onClickApp: (String) -> Unit,
     viewModel: AppListViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -68,7 +68,7 @@ fun AppListContent(
     isLoading: Boolean,
     sequentialTimeMs: Long?,
     parallelTimeMs: Long?,
-    onClickApp: () -> Unit,
+    onClickApp: (String) -> Unit,
     onLoadSequentiallyClick: () -> Unit,
     onLoadInParallelClick: () -> Unit,
     onToolbarClick: () -> Unit,

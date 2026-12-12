@@ -6,4 +6,6 @@ import kotlinx.serialization.Serializable
 data object ListAppDestination
 
 @Serializable
-data object AppDetailsDestination
+data class AppDetailsDestination(
+    val appId: String
+)

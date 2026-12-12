@@ -11,7 +11,7 @@ interface ApiService {
     @GET("catalog")
     suspend fun getCatalog(): List<AppSummaryDto>
 
-    @GET("{id}")
+    @GET("catalog/{id}")
     suspend fun getAppDetails(@Path("id") id: String): AppDetailsDto
 
     suspend fun getRating(id: String): Float {

@@ -14,8 +14,8 @@ sealed interface AppDetailsState {
     data object Loading : AppDetailsState
     data class Content(
         val appDetails: AppDetails,
-        val similarApps: List<SimilarApp>,
-        val showcaseApps: List<AppSummary>,
+        val similarApps: List<SimilarApp> = emptyList(),
+        val showcaseApps: List<AppSummary> = emptyList(),
         val descriptionCollapsed: Boolean = false,
         val installState: InstallState = InstallState.NotInstalled,
     ) : AppDetailsState

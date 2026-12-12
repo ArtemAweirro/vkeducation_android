@@ -26,6 +26,7 @@ fun AppDetailsContent(
     content: AppDetailsState.Content,
     onBackClick: () -> Unit,
     onShareClick: () -> Unit,
+    onWishlistClick: () -> Unit,
     onInstallClick: () -> Unit,
     onReadMoreClick: () -> Unit,
     onDeveloperClick: () -> Unit,
@@ -38,8 +39,10 @@ fun AppDetailsContent(
 
     Column(modifier.verticalScroll(rememberScrollState())) {
         Toolbar(
+            isInWishlist = appDetails.isInWishlist,
             onBackClick = onBackClick,
             onShareClick = onShareClick,
+            onWishlistClick = onWishlistClick,
         )
         Spacer(Modifier.height(8.dp))
         AppDetailsHeader(
@@ -63,10 +66,13 @@ fun AppDetailsContent(
             )
         }
         Spacer(Modifier.height(12.dp))
-        ScreenshotsList(
-            screenshotUrlList = listOf("1", "2", "3"),
-            contentPadding = PaddingValues(horizontal = 16.dp),
-        )
+        if (content.appDetails.screenshotUrlList?.isNotEmpty() == true) {
+            ScreenshotsList(
+                screenshotUrlList = content.appDetails.screenshotUrlList,
+                contentPadding = PaddingValues(horizontal = 16.dp),
+            )
+            Spacer(Modifier.height(12.dp))
+        }
         Spacer(Modifier.height(12.dp))
         AppDescription(
             description = appDetails.description,
@@ -119,7 +125,8 @@ private fun Preview() {
                         "https://static.rustore.ru/imgproxy/TjeurtC7BczOVJt74XhjGYuQnG1l4rx6zpDqyMb00GY/preset:web_scr_lnd_335/plain/https://static.rustore.ru/apk/393868735/content/SCREENSHOT/08318f76-7a9c-43aa-b4a7-1aa878d00861.jpg@webp",
                     ),
                     iconUrl = "https://static.rustore.ru/imgproxy/APsbtHxkVa4MZ0DXjnIkSwFQ_KVIcqHK9o3gHY6pvOQ/preset:web_app_icon_62/plain/https://static.rustore.ru/apk/393868735/content/ICON/3f605e3e-f5b3-434c-af4d-77bc5f38820e.png@webp",
-                    description = "Легендарный рейд героев в Фэнтези РПГ. Станьте героем гильдии и зразите мастера подземелья!"
+                    description = "Легендарный рейд героев в Фэнтези РПГ. Станьте героем гильдии и зразите мастера подземелья!",
+                    isInWishlist = true,
                 ),
                 similarApps = List(15) { index ->
                     SimilarApp(
@@ -143,6 +150,7 @@ private fun Preview() {
             onReadMoreClick = {},
             onBackClick = {},
             onShareClick = {},
+            onWishlistClick = {},
             onInstallClick = {},
             onDeveloperClick = {},
             onSimilarAppDownloadClick = {},

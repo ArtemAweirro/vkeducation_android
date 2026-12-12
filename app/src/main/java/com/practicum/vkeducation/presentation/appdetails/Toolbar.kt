@@ -5,25 +5,31 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.practicum.vkeducation.presentation.theme.VkeducationTheme
 
 @Composable
 internal fun Toolbar(
+    isInWishlist: Boolean,
     onBackClick: () -> Unit,
     onShareClick: () -> Unit,
+    onWishlistClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = modifier
-            .fillMaxWidth()
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.fillMaxWidth()
     ) {
         IconButton(onClick = onBackClick) {
             Icon(
@@ -32,23 +38,47 @@ internal fun Toolbar(
                 tint = MaterialTheme.colorScheme.primary,
             )
         }
-        IconButton(onClick = onShareClick) {
-            Icon(
-                imageVector = Icons.Default.Share,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-            )
+        Row {
+            IconButton(onClick = onWishlistClick) {
+                Icon(
+                    imageVector = if (isInWishlist) Icons.Filled.Favorite else Icons.Default.FavoriteBorder,
+                    contentDescription = null,
+                    tint = if (isInWishlist) Color.Red else MaterialTheme.colorScheme.primary,
+                )
+            }
+            IconButton(onClick = onShareClick) {
+                Icon(
+                    imageVector = Icons.Default.Share,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }
 
 @Preview
 @Composable
-private fun Preview() {
+private fun PreviewWishlistFalse() {
     VkeducationTheme {
         Toolbar(
+            isInWishlist = false,
             onBackClick = {},
             onShareClick = {},
+            onWishlistClick = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewWishlistTrue() {
+    VkeducationTheme {
+        Toolbar(
+            isInWishlist = true,
+            onBackClick = {},
+            onShareClick = {},
+            onWishlistClick = {},
         )
     }
 }

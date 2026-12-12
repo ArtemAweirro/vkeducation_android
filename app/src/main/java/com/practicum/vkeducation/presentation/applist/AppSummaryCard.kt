@@ -35,12 +35,12 @@ import java.util.Locale
 fun AppSummaryCard(
     modifier: Modifier = Modifier,
     appSummary: AppSummary,
-    onClick: () -> Unit
+    onClick: (String) -> Unit
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(onClick = { onClick(appSummary.id) })
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
